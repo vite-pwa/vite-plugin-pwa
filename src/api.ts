@@ -3,7 +3,6 @@ import type { PWAPluginContext } from './context'
 import type { ExtendManifestEntriesHook, VitePluginPWAAPI } from './types'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { cyan, yellow } from 'kolorist'
 import { generateWebManifestFile } from './assets'
 import { DEV_SW_NAME, FILE_SW_REGISTER } from './constants'
 import {
@@ -30,13 +29,6 @@ export function _generateBundle(ctx: PWAPluginContext, bundle?: OutputBundle, pl
     return
 
   if (options.manifest) {
-    if (!options.manifest.theme_color) {
-      console.warn([
-        '',
-        `${cyan(`PWA v${ctx.version}`)}`,
-        `${yellow('WARNING: "theme_color" is missing from the web manifest, your application will not be able to be installed')}`,
-      ].join('\n'))
-    }
     emitFile({
       fileName: options.manifestFilename,
       source: generateWebManifestFile(options),
