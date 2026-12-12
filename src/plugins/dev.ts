@@ -4,7 +4,6 @@ import type { ResolvedVitePWAOptions } from '../types'
 import { existsSync, promises as fs, mkdirSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { exactRegex } from '@rolldown/pluginutils'
-import { cyan, yellow } from 'kolorist'
 import { generateWebManifestFile } from '../assets'
 import {
   DEV_READY_NAME,
@@ -79,13 +78,6 @@ export function DevPlugin(ctx: PWAPluginContext) {
             if (req.url === name) {
               const pwaAssetsGenerator = await ctx.pwaAssetsGenerator
               pwaAssetsGenerator?.injectManifestIcons()
-              if (ctx.options.manifest && !ctx.options.manifest.theme_color) {
-                console.warn([
-                  '',
-                  `${cyan(`PWA v${ctx.version}`)}`,
-                  `${yellow('WARNING: "theme_color" is missing from the web manifest, your application will not be able to be installed')}`,
-                ].join('\n'))
-              }
               res.statusCode = 200
               res.setHeader('Content-Type', 'application/manifest+json')
               res.write(generateWebManifestFile(options), 'utf-8')
