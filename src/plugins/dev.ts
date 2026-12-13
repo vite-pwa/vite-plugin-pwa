@@ -51,10 +51,11 @@ export function DevPlugin(ctx: PWAPluginContext) {
       // ctx.options is available here, because the main plugin sets it in configResolved hook
       const { options } = ctx
       if (!options.disable && options.devOptions.enabled) {
+        // assign instead of delete: Rolldown makes `filter` non-configurable
         // @ts-expect-error filter exists in Vite 6.3+
-        delete plugin.resolveId!.filter
+        plugin.resolveId!.filter = undefined
         // @ts-expect-error filter exists in Vite 6.3+
-        delete plugin.load!.filter
+        plugin.load!.filter = undefined
       }
     },
     transformIndexHtml: {
