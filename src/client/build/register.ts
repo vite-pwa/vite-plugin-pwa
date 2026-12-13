@@ -26,13 +26,14 @@ export function registerSW(options: RegisterSWOptions = {}) {
   } = options
 
   let wb: import('workbox-window').Workbox | undefined
+  let registration: ServiceWorkerRegistration | undefined
   let registerPromise: Promise<void>
-  let sendSkipWaitingMessage: () => void | undefined
+  let sendSkipWaitingMessage: (() => Promise<void>) | undefined
 
   const updateServiceWorker = async (_reloadPage = true) => {
     await registerPromise
     if (!auto) {
-      sendSkipWaitingMessage?.()
+      await sendSkipWaitingMessage?.()
     }
   }
 
@@ -49,12 +50,13 @@ export function registerSW(options: RegisterSWOptions = {}) {
       if (!wb)
         return
 
-      sendSkipWaitingMessage = () => {
+      sendSkipWaitingMessage = async () => {
         // Send a message to the waiting service worker,
         // instructing it to activate.
         // Note: for this to work, you have to add a message
         // listener in your service worker. See below.
         wb?.messageSkipWaiting()
+        registration?.waiting?.postMessage({ type: 'SKIP_WAITING' })
       }
       if (!autoDestroy) {
         if (auto) {
@@ -74,6 +76,7 @@ export function registerSW(options: RegisterSWOptions = {}) {
         }
         else {
           let onNeedRefreshCalled = false
+          let controllingListenerAdded = false
           const showSkipWaitingPrompt = () => {
             onNeedRefreshCalled = true
             // \`event.wasWaitingBeforeRegister\` will be false if this is
@@ -87,14 +90,17 @@ export function registerSW(options: RegisterSWOptions = {}) {
             // Assuming the user accepted the update, set up a listener
             // that will reload the page as soon as the previously waiting
             // service worker has taken control.
-            wb?.addEventListener('controlling', (event) => {
-              if (event.isUpdate) {
-                if (onNeedReload)
-                  onNeedReload()
-                else
-                  window.location.reload()
-              }
-            })
+            if (!controllingListenerAdded) {
+              controllingListenerAdded = true
+              wb?.addEventListener('controlling', (event) => {
+                if (event.isUpdate || event.isExternal) {
+                  if (onNeedReload)
+                    onNeedReload()
+                  else
+                    window.location.reload()
+                }
+              })
+            }
 
             onNeedRefresh?.()
           }
@@ -121,7 +127,8 @@ export function registerSW(options: RegisterSWOptions = {}) {
       }
 
       // register the service worker
-      wb.register({ immediate }).then((r) => {
+      await wb.register({ immediate }).then((r) => {
+        registration = r
         if (onRegisteredSW)
           onRegisteredSW('__SW__', r)
         else
@@ -136,3 +143,4 @@ export function registerSW(options: RegisterSWOptions = {}) {
 
   return updateServiceWorker
 }
+
