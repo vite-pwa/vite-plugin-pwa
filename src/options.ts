@@ -133,7 +133,7 @@ export async function resolveOptions(ctx: PWAPluginContext): Promise<ResolvedVit
   } = options.injectManifest || {}
   const injectManifest = Object.assign({}, defaultInjectManifest, userInjectManifest)
 
-  if ((injectRegister === 'auto' || injectRegister == null) && registerType === 'autoUpdate') {
+  if (registerType === 'autoUpdate') {
     workbox.skipWaiting = true
     workbox.clientsClaim = true
   }
