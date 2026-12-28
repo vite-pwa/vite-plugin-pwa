@@ -7,6 +7,7 @@ export type { RegisterSWOptions }
 export function useRegisterSW(options: RegisterSWOptions = {}) {
   const {
     immediate = true,
+    trustedScriptUrl,
     onNeedReload,
     onNeedRefresh,
     onOfflineReady,
@@ -21,6 +22,7 @@ export function useRegisterSW(options: RegisterSWOptions = {}) {
   const [updateServiceWorker] = useState(() => {
     return registerSW({
       immediate,
+      trustedScriptUrl,
       onNeedReload,
       onOfflineReady() {
         setOfflineReady(true)
