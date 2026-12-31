@@ -123,6 +123,7 @@
     }
   },
   "dependencies": {
+    "@types/trusted-types": "^2.0.2",
     "debug": "^4.3.6",
     "pretty-bytes": "^6.1.1",
     "tinyglobby": "^0.2.10",
