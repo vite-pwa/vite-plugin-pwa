@@ -1,3 +1,4 @@
+import type { TrustedScriptURL } from 'trusted-types/lib'
 import type { RegisterSWOptions } from '../type'
 
 // __SW_AUTO_UPDATE__ will be replaced by virtual module
@@ -17,6 +18,7 @@ export type { RegisterSWOptions }
 export function registerSW(options: RegisterSWOptions = {}) {
   const {
     immediate = false,
+    trustedScriptUrl,
     onNeedReload,
     onNeedRefresh,
     onOfflineReady,
@@ -38,9 +40,15 @@ export function registerSW(options: RegisterSWOptions = {}) {
 
   async function register() {
     if ('serviceWorker' in navigator) {
+      // __SW__, __SCOPE__ and __TYPE__ will be replaced by virtual module
+      let swUrl: string | TrustedScriptURL = '__SW__'
       wb = await import('workbox-window').then(({ Workbox }) => {
-        // __SW__, __SCOPE__ and __TYPE__ will be replaced by virtual module
-        return new Workbox('__SW__', { scope: '__SCOPE__', type: '__TYPE__' })
+        if (trustedScriptUrl) {
+          swUrl = typeof trustedScriptUrl === 'function'
+            ? trustedScriptUrl(swUrl as string)
+            : trustedScriptUrl
+        }
+        return new Workbox(swUrl, { scope: '__SCOPE__', type: '__TYPE__' })
       }).catch((e) => {
         onRegisterError?.(e)
         return undefined
@@ -123,7 +131,7 @@ export function registerSW(options: RegisterSWOptions = {}) {
       // register the service worker
       wb.register({ immediate }).then((r) => {
         if (onRegisteredSW)
-          onRegisteredSW('__SW__', r)
+          onRegisteredSW(swUrl.toString(), r)
         else
           onRegistered?.(r)
       }).catch((e) => {

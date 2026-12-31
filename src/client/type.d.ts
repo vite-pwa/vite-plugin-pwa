@@ -1,5 +1,23 @@
+import type { TrustedScriptURL } from 'trusted-types/lib'
+
+export type { TrustedScriptURL }
+
+/**
+ * A function that returns the service worker trusted script url.
+ *
+ * @param swUrl The url for the service worker.
+ * @returns The service worker script url.
+ */
+export type PWATrustedScriptURL = (swUrl: string) => TrustedScriptURL
+
 export interface RegisterSWOptions {
   immediate?: boolean
+  /**
+   * Service worker trusted script url.
+   *
+   * @see https://developer.chrome.com/docs/workbox/modules/workbox-window#type-Workbox
+   */
+  trustedScriptUrl?: TrustedScriptURL | PWATrustedScriptURL
   /**
    * Called when the service worker has taken control and the page would normally reload.
    *
