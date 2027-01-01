@@ -108,6 +108,7 @@ function prepareViteBuild(
     base: viteOptions.base,
     resolve: viteOptions.resolve,
     mode: viteOptions.mode,
+    logLevel: viteOptions.logLevel,
     envDir: options.injectManifestEnvOptions.envDir,
     envPrefix: options.injectManifestEnvOptions.envPrefix,
     // don't copy anything from public folder
