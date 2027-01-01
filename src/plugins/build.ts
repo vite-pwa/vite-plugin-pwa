@@ -30,6 +30,12 @@ export function BuildPlugin(ctx: PWAPluginContext) {
         return transformIndexHtmlHandler(html)
       },
     },
+    buildStart() {
+      // the service worker is not part of the main build, so Rollup will not watch it
+      const { options, viteConfig } = ctx
+      if (!options.disable && options.strategies === 'injectManifest' && !viteConfig.build.ssr)
+        this.addWatchFile(options.swSrc)
+    },
     async generateBundle(_, bundle) {
       const pwaAssetsGenerator = await ctx.pwaAssetsGenerator
       if (pwaAssetsGenerator)
