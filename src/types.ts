@@ -538,9 +538,10 @@ export interface ManifestOptions {
    */
   theme_color: string
   /**
-   * @default `ltr`
+   * @default `auto`
+   * @see https://w3c.github.io/manifest/#dir-member
    */
-  dir: 'ltr' | 'rtl'
+  dir: 'ltr' | 'rtl' | 'auto'
   /**
    * @default `en`
    */
