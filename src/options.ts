@@ -82,7 +82,9 @@ export async function resolveOptions(ctx: PWAPluginContext): Promise<ResolvedVit
     assetsDir += '/'
 
   // remove './' prefix from assetsDir
-  const dontCacheBustURLsMatching = new RegExp(`^${assetsDir.replace(/^\.*\//, '')}`)
+  assetsDir = assetsDir.replace(/^\.*\//, '')
+  // without assetsDir, index.html is next to the hashed assets: all entries need a revision
+  const dontCacheBustURLsMatching = assetsDir ? new RegExp(`^${assetsDir}`) : undefined
 
   const defaultWorkbox: GenerateSWOptions = {
     swDest,
